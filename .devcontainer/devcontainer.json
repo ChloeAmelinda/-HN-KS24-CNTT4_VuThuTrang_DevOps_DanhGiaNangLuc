@@ -1,0 +1,29 @@
+{
+  "name": "ShopLite DevOps",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [
+    8090,
+    8083,
+    8088
+  ],
+  "postCreateCommand": "chmod +x app/gradlew intern/*.sh || true",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "github.copilot.enable": {
+          "*": false
+        },
+        "github.copilot.chat.enabled": false,
+        "chat.disableAIFeatures": true
+      },
+      "extensions": [
+        "redhat.vscode-yaml",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}
