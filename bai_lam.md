@@ -7,7 +7,7 @@ Repository: https://github.com/ChloeAmelinda/-HN-KS24-CNTT4_VuThuTrang_DevOps_Da
 
 ## Pha 1 (không dùng AI) – tự đánh dấu phần đã push trước mốc 1
 
-- [ ] 4.1.1 Git  - [ ] 4.1.2 Nginx  - [ ] 4.1.3 PostgreSQL
+- [x ] 4.1.1 Git  - [ ] 4.1.2 Nginx  - [ ] 4.1.3 PostgreSQL
 - [ ] 4.2.1 Dockerfile  - [ ] 4.2.2 docker-compose  - [ ] 4.2.3 CI
 
 ## Pha 2 (được dùng AI)
@@ -31,7 +31,7 @@ Repository: https://github.com/ChloeAmelinda/-HN-KS24-CNTT4_VuThuTrang_DevOps_Da
 | Login hoặc push image thất bại; xem log hai bước GHCR. | Registry là `ghcr.com`, job thiếu quyền ghi package và owner có chữ hoa. | Dùng `ghcr.io`, cấp `packages: write` và chuyển owner sang chữ thường. | Sau khi bật Public, chạy `docker pull ghcr.io/chloeamelinda/shoplite-api:deploy-1` từ máy chưa đăng nhập GHCR. |
 | Bước Build and push không tìm thấy Dockerfile. | `file: Dockerfile` trỏ tới gốc và ứng dụng chưa có Dockerfile. | Dùng `context: ./app` và `file: ./app/Dockerfile`. | `docker build -t shoplite-api:local ./app` |
 | Tag có thể kích hoạt phát hành từ commit ngoài `main`. | Bộ lọc `deploy-*` chỉ kiểm tra tên. | Checkout đủ lịch sử và kiểm tra commit của tag là tổ tiên của `origin/main`. | `git merge-base --is-ancestor deploy-1 origin/main` |
-| Docker build dừng khi Gradle Wrapper tải bản phân phối; log báo `timeout (10000ms)`. | Đường truyền tải Gradle có lúc chậm hơn timeout 10 giây. | Tăng timeout của Wrapper lên 60 giây. Bỏ bước cài `curl` qua APT vì image Temurin 17 JRE Jammy đã có sẵn. | `docker compose -f junior/docker-compose.yml up -d --build --wait` |
+| Docker build dừng khi Gradle Wrapper tải bản phân phối; log báo `timeout (10000ms)`. | Đường tải bản phân phối Gradle bị chậm. | Tăng timeout Wrapper lên 60 giây cho bước Test trong CI. Dùng image Gradle 8.10.2 với Java 17 cho Docker build. Dùng `curl` có sẵn trong Temurin 17 JRE Jammy. | `docker compose -f junior/docker-compose.yml up -d --build --wait` |
 
 Sau khi job thành công, vào **Packages → shoplite-api → Package settings → Change visibility → Public**. Kiểm tra image với hai terminal.
 
@@ -53,4 +53,5 @@ curl -fsS http://localhost:8080/actuator/health
 | Tự chẩn đoán và sửa `junior/` để proxy trả HTTP 200 và DB báo UP. | Đối chiếu build context, cổng, mạng và mật khẩu; thêm Dockerfile chung. | **Giữ** các sửa lỗi cấu hình. **Giữ** `proxy_pass` gốc vì đã trỏ đúng `api:8080`. |
 | Đảm bảo API chỉ chạy sau khi PostgreSQL sẵn sàng trên volume mới. | Dùng `service_healthy`, thăm dò SQL qua TCP và kiểm tra API bằng Actuator. | **Giữ** truy vấn SQL có xác thực. **Bỏ** cách chỉ dựa vào thứ tự start hoặc thăm dò qua Unix socket vì có thể báo sẵn sàng sớm. |
 | Sửa workflow và phát hành vào GHCR. | Sửa runner, thư mục test, registry, quyền token, Dockerfile và tên image; kiểm tra tag thuộc lịch sử `main`. | **Giữ** bước Test và kiểm tra commit để chặn phát hành sai. **Sửa** biến owner sang chữ thường để tên image hợp lệ. |
-| Xử lý lỗi tải Gradle khi chạy thử Docker Compose. | Tăng timeout tải bản phân phối và dùng `curl` có sẵn trong image runtime. | **Sửa** timeout theo lỗi thực tế. **Bỏ** bước APT thừa để build bớt phụ thuộc vào Ubuntu mirror. |
+| Xử lý lỗi tải Gradle khi chạy thử Docker Compose. | Tăng timeout Wrapper, sau đó thử image chứa sẵn Gradle và dùng `curl` có sẵn trong runtime. | **Giữ** timeout mới cho Wrapper. **Đổi** sang image Gradle trong Dockerfile vì việc tải bản phân phối vẫn quá chậm. **Bỏ** bước APT thừa. |
+| Kiểm tra phát hành sau khi GitHub nhận tag. | Xác minh commit và ref qua API, dùng `actionlint`, thêm cách chạy thủ công với tag đã push. | **Giữ** trigger khi push tag. **Thêm** nút chạy lại vì API trả 0 lượt chạy sau hai lần push. Check vẫn yêu cầu commit thuộc `main`. |
