@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'deploy-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing deploy-* tag on main
+        required: true
+        type: string
 
 jobs:
   image:
@@ -11,9 +17,16 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Verify release tag name
+        shell: bash
+        run: '[[ "$RELEASE_TAG" =~ ^deploy-[a-zA-Z0-9_.-]{0,121}$ ]] && git check-ref-format "refs/tags/$RELEASE_TAG"'
+
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', env.RELEASE_TAG) || github.sha }}
           fetch-depth: 0
 
       - name: Verify tag is on main
@@ -46,4 +59,4 @@ jobs:
           context: ./app
           file: ./app/Dockerfile
           push: true
-          tags: ${{ steps.image.outputs.repository }}:${{ github.ref_name }}
+          tags: ${{ steps.image.outputs.repository }}:${{ env.RELEASE_TAG }}

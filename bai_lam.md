@@ -35,8 +35,10 @@ Repository: https://github.com/ChloeAmelinda/-HN-KS24-CNTT4_VuThuTrang_DevOps_Da
 
 Sau khi job thành công, vào **Packages → shoplite-api → Package settings → Change visibility → Public**. Kiểm tra image với hai terminal.
 
+GitHub đã nhận `deploy-1` và `deploy-2`, nhưng truy vấn Actions ban đầu trả về 0 lượt chạy. Để chạy lại với tag hiện có, mở **Actions → Deploy image → Run workflow**, chọn nhánh `main` và nhập `deploy-2`. Workflow kiểm tra tên tag và xác nhận commit thuộc lịch sử `origin/main` trước khi build. Bản `deploy-2` gồm cả bản sửa timeout Gradle.
+
 ```sh
-docker run --rm -e SPRING_PROFILES_ACTIVE=local -p 8080:8080 ghcr.io/chloeamelinda/shoplite-api:deploy-1
+docker run --rm -e SPRING_PROFILES_ACTIVE=local -p 8080:8080 ghcr.io/chloeamelinda/shoplite-api:deploy-2
 ```
 
 ```sh
